@@ -1,0 +1,694 @@
+<title>O Milhão do João Carlos</title>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0c1263; --navy2:#101a86; --blue:#1d2bb0; --yellow:#ffc933; --yshadow:#9a5800;
+  --cyan:#35c8f5; --white:#fff; --muted:#8e98ff; --red:#ff5a5f; --green:#3ee08a;
+  --title:'Bebas Neue','Impact','Arial Narrow Bold',sans-serif;
+  --body:'Montserrat','Segoe UI','Arial',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#05082e;font-family:var(--body);color:#fff;user-select:none}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;flex:none;
+  background:radial-gradient(ellipse 55% 60% at 62% 48%,#3a46c8 0%,#1d2aae 35%,#111a88 65%,#0a0f5c 100%)}
+#stage.lose-bg{background:radial-gradient(ellipse 50% 60% at 25% 50%,#5c1228 0%,#3a0a1c 45%,#1c0510 100%)}
+#stage{transition:background .6s}
+/* feixes de luz */
+.beams{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.beam{position:absolute;top:-10%;width:320px;height:130%;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 85%);
+  transform-origin:top center;animation:sweep 9s ease-in-out infinite alternate}
+.beam:nth-child(1){left:22%;transform:rotate(18deg)}
+.beam:nth-child(2){left:62%;transform:rotate(-16deg);animation-delay:-3s}
+.beam:nth-child(3){left:80%;transform:rotate(14deg);animation-delay:-6s;opacity:.7}
+@keyframes sweep{from{rotate:-6deg}to{rotate:6deg}}
+
+.screen{position:absolute;inset:0;display:none}
+.screen.active{display:block}
+
+/* tipografia */
+.pill{display:inline-block;background:var(--cyan);color:#0a0f4a;font-weight:800;letter-spacing:.28em;border-radius:40px;padding:14px 32px;font-size:22px;text-transform:uppercase}
+.t3d{font-family:var(--title);line-height:.88;color:var(--yellow);text-shadow:0 6px 0 var(--yshadow),0 10px 22px rgba(0,0,0,.35)}
+.t3d.white{color:#fff;text-shadow:0 6px 0 #0a0f4a,0 10px 22px rgba(0,0,0,.35)}
+.t3d.red{color:var(--red);text-shadow:0 8px 0 #7a1020,0 12px 26px rgba(0,0,0,.45)}
+
+/* botões */
+.btn{font-family:var(--title);font-size:52px;letter-spacing:.06em;border-radius:18px;cursor:pointer;border:4px solid var(--yellow);
+  background:rgba(10,15,80,.55);color:#fff;padding:10px 30px;transition:transform .15s,box-shadow .15s,background .15s;position:relative}
+.btn:hover{transform:translateY(-3px) scale(1.02);background:rgba(30,40,150,.8);box-shadow:0 0 30px rgba(255,201,51,.35)}
+.btn:active{transform:translateY(2px)}
+.btn.primary{background:var(--yellow);color:#0a0f3a;border-color:var(--yellow);box-shadow:0 10px 0 var(--yshadow)}
+.btn.primary:hover{box-shadow:0 10px 0 var(--yshadow),0 0 40px rgba(255,201,51,.5)}
+.btn.primary:active{box-shadow:0 4px 0 var(--yshadow);transform:translateY(6px)}
+.btn.white{background:#fff;color:#0a0f3a;border-color:#fff}
+.btn:disabled{opacity:.4;pointer-events:none}
+
+/* ---------- APRESENTADOR ---------- */
+.host{position:absolute;width:420px;height:866px;pointer-events:none}
+.host .body{position:absolute;inset:0;transform-origin:50% 100%}
+.host img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 40px rgba(120,140,255,.35))}
+.host .shadow{position:absolute;left:-15%;right:-15%;bottom:-22px;height:56px;border-radius:50%;background:rgba(5,8,50,.55);filter:blur(6px);transform-origin:center}
+.host.idle .body{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1) rotate(0)}50%{transform:scale(1.012,.988) rotate(.6deg)}}
+.host.happy .body{animation:jump .55s cubic-bezier(.3,.7,.4,1) 3}
+.host.happy .shadow{animation:shadowJump .55s cubic-bezier(.3,.7,.4,1) 3}
+@keyframes jump{0%{transform:scale(1.08,.9)}35%{transform:translateY(-110px) scale(.96,1.05) rotate(-4deg)}65%{transform:translateY(-110px) scale(.98,1.03) rotate(4deg)}100%{transform:translateY(0) scale(1.06,.93)}}
+@keyframes shadowJump{35%,65%{transform:scale(.6);opacity:.5}}
+.host.sad .body{animation:sadShake .6s ease-in-out 2, droop 1.2s 1.2s ease forwards}
+.host.sad img{filter:drop-shadow(0 0 30px rgba(255,90,95,.35)) saturate(.7) brightness(.92)}
+@keyframes sadShake{0%,100%{transform:translateX(0)}15%{transform:translateX(-18px) rotate(-3deg)}35%{transform:translateX(16px) rotate(3deg)}55%{transform:translateX(-12px) rotate(-2deg)}75%{transform:translateX(8px) rotate(1deg)}}
+@keyframes droop{to{transform:scale(.97,.95) rotate(-2deg)}}
+.host.lose-idle .body{animation:sob 2.4s ease-in-out infinite}
+@keyframes sob{0%,100%{transform:scale(.98,.96) rotate(-2deg)}50%{transform:scale(.99,.94) rotate(-1deg) translateY(4px)}}
+.host.party .body{animation:party 1s ease-in-out infinite}
+@keyframes party{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-60px) rotate(-6deg)}50%{transform:translateY(0) scale(1.04,.96)}75%{transform:translateY(-60px) rotate(6deg)}}
+.host.party .shadow{animation:shadowParty 1s ease-in-out infinite}
+@keyframes shadowParty{25%,75%{transform:scale(.7);opacity:.5}}
+.host.wave .body{animation:wave 1.1s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.host.enter{animation:hostEnter .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes hostEnter{from{transform:translateX(500px) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
+.host.enter-left{animation:hostEnterL .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes hostEnterL{from{transform:translateX(-500px) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+
+/* gotas / brilhos do apresentador */
+.fx{position:absolute;inset:0;pointer-events:none}
+.drop{position:absolute;width:34px;height:54px;background:linear-gradient(160deg,#9de4ff,#2fb4f0);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;opacity:0}
+.drop::after{content:"";position:absolute;left:9px;top:22px;width:8px;height:14px;border-radius:50%;background:rgba(255,255,255,.75)}
+.drop:before{content:"";position:absolute;left:50%;top:-14px;margin-left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:20px solid #8fdcff}
+.host.sad .drop,.host.lose-idle .drop{animation:dropFall 1.4s ease-in infinite}
+.drop.d2{transform:scale(.6);animation-delay:.5s!important}
+@keyframes dropFall{0%{opacity:0;translate:0 -10px}15%{opacity:1}100%{opacity:0;translate:14px 120px}}
+.spark{position:absolute;width:60px;height:60px;opacity:0}
+.spark svg{width:100%;height:100%}
+.host.happy .spark,.host.party .spark{animation:twinkle 1.1s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+
+/* balão de fala */
+.bubble{position:absolute;background:#fff;color:#0a0f3a;font-weight:800;border-radius:36px;padding:28px 40px;font-size:34px;line-height:1.2;text-align:center;
+  box-shadow:0 14px 30px rgba(0,0,0,.3);transform-origin:var(--ox,100%) 50%}
+.bubble::after{content:"";position:absolute;top:50%;margin-top:-22px;border:22px solid transparent}
+.bubble.tail-right::after{right:-36px;border-left:22px solid #fff;border-right:0}
+.bubble.tail-left::after{left:-36px;border-right:22px solid #fff;border-left:0}
+.bubble.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* peixes */
+.fish{position:absolute;pointer-events:none}
+.fish.swim{animation:swim 2.4s ease-in-out infinite}
+@keyframes swim{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-14px) rotate(-6deg)}}
+.fish.cross{animation:cross linear infinite}
+@keyframes cross{from{transform:translateX(-200px)}to{transform:translateX(2200px)}}
+
+/* ---------- MENU ---------- */
+#menu .left{position:absolute;left:115px;top:95px;width:760px}
+#menu .tag{animation:slideDown .7s .1s both}
+#menu .title1{font-size:250px;margin-top:22px}
+#menu .title2{font-size:136px;margin-top:22px}
+#menu .letter{display:inline-block;animation:letterDrop .7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes letterDrop{from{transform:translateY(-240px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+#menu .sub{font-weight:800;color:var(--yellow);letter-spacing:.22em;font-size:31px;margin-top:40px;animation:fadeUp .6s 1.3s both}
+#menu .buttons{display:flex;flex-direction:column;gap:22px;margin-top:44px;width:630px}
+#menu .buttons .btn{width:100%;height:78px;font-size:46px;padding:0;animation:slideRight .55s both}
+#menu .buttons .btn.primary{height:96px;font-size:58px}
+#menu .prize-note{position:absolute;right:60px;bottom:28px;font-weight:700;font-size:22px;color:#dfe3ff;animation:fadeUp .6s 2s both}
+@keyframes slideDown{from{transform:translateY(-60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideRight{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- JOGO ---------- */
+#game .logo{position:absolute;left:60px;top:34px;font-size:64px;line-height:.85}
+#game .info{position:absolute;left:405px;top:155px}
+#game .info .pill{font-size:20px;padding:13px 28px}
+.timer{position:absolute;left:1325px;top:85px;width:116px;height:116px}
+.timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.timer .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:66px;padding-top:4px}
+.timer.warn .num{color:var(--red);animation:tick .5s ease-in-out infinite}
+@keyframes tick{50%{transform:scale(1.15)}}
+.qbox{position:absolute;left:405px;top:225px;width:1035px;height:255px;border:6px solid var(--yellow);border-radius:44px;background:var(--navy);
+  box-shadow:0 0 50px rgba(53,200,245,.18),0 18px 40px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:18px}
+.qbox::before{content:"";position:absolute;inset:12px;border:3px solid rgba(255,201,51,.35);border-radius:34px}
+.qbox .qtext{font-weight:800;font-size:46px;line-height:1.25;text-align:center;padding:0 40px}
+.qbox.flip{animation:flipIn .7s cubic-bezier(.2,1.2,.4,1)}
+@keyframes flipIn{from{transform:perspective(1200px) rotateX(85deg);opacity:0}to{transform:none;opacity:1}}
+.answers{position:absolute;left:405px;top:525px;width:1035px;display:grid;grid-template-columns:1fr 1fr;gap:32px 30px}
+.ans{height:144px;border:5px solid var(--yellow);border-radius:80px;background:var(--navy);display:flex;align-items:center;gap:18px;padding:0 28px 0 22px;cursor:pointer;color:#fff;font-family:var(--body);
+  transition:transform .15s,background .2s,box-shadow .2s;animation:ansIn .5s cubic-bezier(.2,1.3,.4,1) both;text-align:left}
+.ans:hover{transform:scale(1.025);box-shadow:0 0 30px rgba(255,201,51,.35)}
+.ans .letter{flex:none;width:70px;height:70px;border-radius:50%;background:var(--yellow);color:#0a0f3a;font-family:var(--title);font-size:52px;display:flex;align-items:center;justify-content:center;padding-top:4px}
+.ans .txt{font-weight:800;font-size:33px;line-height:1.18}
+.ans.sel{background:var(--yellow);color:#0a0f3a}
+.ans.sel .letter{background:#0a0f3a;color:var(--yellow)}
+.ans.locked{animation:lockBlink .4s steps(2) infinite}
+@keyframes lockBlink{50%{background:#ff9d1a;border-color:#ff9d1a}}
+.ans.right{background:var(--green);border-color:var(--green);color:#06301a;animation:rightPulse .5s ease 4}
+.ans.right .letter{background:#06301a;color:var(--green)}
+@keyframes rightPulse{50%{transform:scale(1.06);box-shadow:0 0 60px var(--green)}}
+.ans.wrong{background:var(--red);border-color:var(--red);color:#fff;animation:wrongShake .5s ease 2}
+.ans.wrong .letter{background:#fff;color:var(--red)}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+.ans.dim{opacity:.35}
+.answers.noclick .ans{pointer-events:none}
+@keyframes ansIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.ladder{position:absolute;right:58px;top:150px;width:370px;height:810px;border:5px solid var(--yellow);border-radius:36px;background:rgba(8,12,70,.88);padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.rung{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:31px;padding:12px 22px;border-radius:12px;color:#fff;transition:background .3s,color .3s}
+.rung.passed{color:var(--muted)}
+.rung.safe{color:var(--yellow)}
+.rung.cur{background:var(--yellow);color:#0a0f3a;animation:rungPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rungPop{from{transform:scale(.7)}to{transform:none}}
+#game .host{left:55px;top:575px;width:230px;height:474px}
+#game .bubble{left:340px;top:880px;width:470px;font-size:30px;text-align:left;padding:24px 34px;--ox:0%}
+#game .controls{position:absolute;left:880px;top:895px;display:flex;gap:30px}
+#game .controls .btn{height:88px;font-size:52px}
+#btnStop{width:220px}
+#btnConfirm{width:300px}
+.mute{position:absolute;right:58px;top:46px;width:70px;height:70px;border-radius:50%;border:4px solid var(--yellow);background:var(--navy);color:var(--yellow);font-size:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:50}
+.flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:40}
+.flash.go-green{background:radial-gradient(circle,rgba(62,224,138,.45),transparent 70%);animation:flash .9s ease}
+.flash.go-red{background:radial-gradient(circle,rgba(255,60,70,.5),transparent 70%);animation:flash .9s ease}
+@keyframes flash{30%{opacity:1}100%{opacity:0}}
+#stage.shake{animation:stageShake .5s}
+@keyframes stageShake{20%{translate:-14px 6px}40%{translate:12px -8px}60%{translate:-8px 4px}80%{translate:6px -2px}}
+
+/* ---------- DERROTA ---------- */
+#lose .host{left:300px;top:250px;width:420px;height:866px}
+#lose .content{position:absolute;left:710px;top:190px;width:1150px;z-index:2}
+#bills{position:absolute;inset:0;z-index:1;pointer-events:none}
+#lose .host{z-index:2}
+#lose .big{font-size:260px;white-space:nowrap;transform:rotate(-4deg);display:inline-block;animation:slam .7s cubic-bezier(.3,1.6,.4,1) both}
+@keyframes slam{0%{transform:scale(3) rotate(-14deg);opacity:0}100%{transform:rotate(-4deg) scale(1);opacity:1}}
+#lose .msg{font-weight:800;font-size:54px;line-height:1.2;margin-top:44px;animation:fadeUp .6s .6s both}
+#lose .rightans{display:inline-block;background:#fff;color:#3a0a1c;font-weight:800;font-size:34px;border-radius:40px;padding:18px 36px;margin-top:30px;animation:fadeUp .6s .8s both}
+#lose .took{font-weight:700;color:#ffc9cf;font-size:28px;margin-top:22px;animation:fadeUp .6s 1s both}
+#lose .row{display:flex;gap:40px;margin-top:40px;animation:fadeUp .6s 1.1s both}
+#lose .row .btn{height:96px;font-size:60px;padding:0 60px}
+#lose .row .btn:not(.primary){background:transparent}
+.bill{position:absolute;width:150px;height:76px;background:#5b7a62;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:46px;color:#22402b;box-shadow:0 8px 18px rgba(0,0,0,.35);animation:billFly linear infinite;opacity:.9}
+@keyframes billFly{from{transform:translate(0,0) rotate(var(--r0))}to{transform:translate(var(--dx),-1300px) rotate(var(--r1))}}
+
+/* ---------- VITÓRIA ---------- */
+#win .left{position:absolute;left:115px;top:70px;width:1000px}
+#win .big{font-size:300px;margin-top:30px}
+#win .big .letter{display:inline-block;animation:letterBounce .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes letterBounce{0%{transform:translateY(-300px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+#win .big2{font-size:170px;margin-top:20px;animation:fadeUp .6s .9s both}
+#win .prize{position:relative;margin-top:70px;width:840px;background:var(--yellow);color:#0a0f3a;border-radius:26px;padding:30px 50px 26px;transform:rotate(-2deg);
+  box-shadow:0 14px 0 var(--yshadow),0 20px 40px rgba(0,0,0,.3);animation:prizeIn .8s 1.2s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes prizeIn{from{transform:rotate(-12deg) scale(0)}to{transform:rotate(-2deg) scale(1)}}
+#win .prize .lbl{font-weight:800;letter-spacing:.24em;font-size:26px}
+#win .prize .val{font-family:var(--title);font-size:120px;line-height:.95}
+#win .prize .val.small{font-size:96px}
+#win .row{display:flex;gap:36px;margin-top:58px;animation:fadeUp .6s 1.6s both}
+#win .row .btn{height:90px;font-size:56px;width:350px;padding:0}
+#win .host{left:1340px;top:150px;width:420px;height:866px}
+.confetti{position:absolute;top:-40px;width:16px;height:34px;border-radius:4px;animation:fall linear infinite}
+@keyframes fall{from{transform:translate(0,-60px) rotate(0)}to{transform:translate(var(--dx),1200px) rotate(var(--rot))}}
+.star{position:absolute;animation:twinkle 1.6s ease-in-out infinite}
+
+/* ---------- OVERLAYS ---------- */
+.overlay{position:absolute;inset:0;background:rgba(4,6,40,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:60}
+.overlay.active{display:flex}
+.panel{width:1120px;max-height:900px;background:var(--navy);border:6px solid var(--yellow);border-radius:44px;padding:56px 70px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:panelIn .5s cubic-bezier(.2,1.4,.4,1);position:relative}
+@keyframes panelIn{from{transform:scale(.6) translateY(80px);opacity:0}to{transform:none;opacity:1}}
+.panel h2{font-size:110px}
+.panel ul{list-style:none;margin-top:36px}
+.panel li{font-weight:700;font-size:31px;line-height:1.35;margin-bottom:20px;padding-left:58px;position:relative}
+.panel li::before{content:"";position:absolute;left:0;top:6px;width:38px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath d='M70 30 L100 4 L96 30 L100 56 Z' fill='%23ffc933'/%3E%3Cellipse cx='40' cy='30' rx='38' ry='22' fill='%23ffc933'/%3E%3Ccircle cx='18' cy='26' r='5' fill='%230a0f3a'/%3E%3C/svg%3E") no-repeat center/contain}
+.panel .btn{margin-top:30px;height:86px;font-size:52px;padding:0 60px}
+.panel input{width:100%;height:100px;margin-top:36px;border-radius:24px;border:5px solid var(--cyan);background:#070b45;color:#fff;font:800 44px var(--body);padding:0 34px;outline:none}
+.panel input:focus{box-shadow:0 0 30px rgba(53,200,245,.5)}
+.scores{margin-top:30px;max-height:520px;overflow:auto}
+.score-row{display:grid;grid-template-columns:80px 1fr 300px;align-items:center;font-weight:800;font-size:32px;padding:14px 24px;border-radius:16px;animation:fadeUp .4s both}
+.score-row:nth-child(odd){background:rgba(255,255,255,.05)}
+.score-row .pos{font-family:var(--title);font-size:48px;color:var(--yellow)}
+.score-row .val{text-align:right;color:var(--yellow)}
+.empty{font-weight:700;font-size:32px;color:#cdd3ff;margin-top:40px}
+.btnrow{display:flex;gap:30px;flex-wrap:wrap}
+
+/* saída */
+#bye .host{left:1280px;top:150px;width:420px;height:866px}
+#bye .left{position:absolute;left:140px;top:300px;width:1100px}
+#bye .big{font-size:230px}
+#bye p{font-weight:800;font-size:44px;margin-top:40px}
+#bye .btn{margin-top:50px;height:96px;font-size:58px;padding:0 60px}
+
+/* transição de tela */
+#curtain{position:absolute;inset:0;z-index:80;pointer-events:none;background:#0a0f5c;clip-path:circle(0% at 50% 50%)}
+#curtain.close{animation:curtClose .45s ease-in forwards}
+#curtain.open{animation:curtOpen .55s ease-out forwards}
+@keyframes curtClose{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(150% at 50% 50%)}}
+@keyframes curtOpen{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}
+</style>
+<div id="viewport"><div id="stage">
+  <div class="beams"><div class="beam"></div><div class="beam"></div><div class="beam"></div></div>
+  <button class="mute" id="mute" title="Som">🔊</button>
+
+  <!-- MENU -->
+  <section class="screen" id="menu">
+    <div class="left">
+      <div class="pill tag">Versão João Carlos</div>
+      <div class="t3d title1" id="menuT1"></div>
+      <div class="t3d white title2" id="menuT2"></div>
+      <div class="sub">QUEM QUER SER MILIONÁRIO?</div>
+      <div class="buttons">
+        <button class="btn primary" style="animation-delay:1.5s" data-act="play">JOGAR</button>
+        <button class="btn" style="animation-delay:1.62s" data-act="howto">COMO JOGAR</button>
+        <button class="btn" style="animation-delay:1.74s" data-act="scores">PLACAR</button>
+        <button class="btn" style="animation-delay:1.86s" data-act="quit">SAIR</button>
+      </div>
+    </div>
+    <div class="fish swim" style="left:880px;top:560px;width:130px"></div>
+    <div class="fish swim" style="left:1050px;top:650px;width:85px;animation-delay:-1.1s" data-color="#35c8f5"></div>
+    <div class="bubble tail-right" id="menuBubble" style="left:1000px;top:200px;width:580px">Bora jogar,<br>meu peixinho?</div>
+    <div class="host" id="menuHost" style="left:1440px;top:140px"></div>
+    <div class="prize-note">Prêmio máximo: R$ 1.000.000 (de mentirinha)</div>
+  </section>
+
+  <!-- JOGO -->
+  <section class="screen" id="game">
+    <div class="t3d logo">O MILHÃO DO<br>JOÃO CARLOS</div>
+    <div class="info"><span class="pill" id="qInfo">Pergunta 1 de 10 · valendo R$ 1 mil</span></div>
+    <div class="timer" id="timer">
+      <svg viewBox="0 0 116 116"><circle cx="58" cy="58" r="52" fill="#0a0f3a" stroke="rgba(53,200,245,.25)" stroke-width="9"/>
+        <circle id="timerArc" cx="58" cy="58" r="52" fill="none" stroke="#35c8f5" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+      <div class="num" id="timerNum">30</div>
+    </div>
+    <div class="qbox" id="qbox"><div class="qtext" id="qtext"></div></div>
+    <div class="answers" id="answers"></div>
+    <div class="ladder" id="ladder"></div>
+    <div class="host" id="gameHost"></div>
+    <div class="bubble tail-left" id="gameBubble">Valendo!</div>
+    <div class="controls">
+      <button class="btn" id="btnStop">PARAR</button>
+      <button class="btn primary" id="btnConfirm" disabled>CONFIRMAR</button>
+    </div>
+    <div class="flash" id="flash"></div>
+  </section>
+
+  <!-- DERROTA -->
+  <section class="screen" id="lose">
+    <div class="host" id="loseHost"></div>
+    <div class="content">
+      <div class="t3d red big">QUE ALASTRO</div>
+      <div class="msg" id="loseMsg">Errou! Você vai pra casa sem o HB20 da minha mãe</div>
+      <div class="rightans" id="loseRight">A resposta certa era a letra D</div>
+      <div class="took" id="loseTook"></div>
+      <div class="row">
+        <button class="btn primary" data-act="play">TENTAR DE NOVO</button>
+        <button class="btn" data-act="menu">VOLTAR AO MENU</button>
+      </div>
+    </div>
+    <div id="bills"></div>
+    <div class="fish" style="left:1600px;top:880px;width:130px;opacity:.75;transform:scaleX(-1) rotate(10deg)" data-color="#8e98d8" data-dead="1"></div>
+  </section>
+
+  <!-- VITÓRIA -->
+  <section class="screen" id="win">
+    <div id="confetti"></div>
+    <div class="left">
+      <div class="pill" id="winTag">Você é o milionário!</div>
+      <div class="t3d big" id="winT1"></div>
+      <div class="t3d white big2" id="winT2">MEU PEIXINHO</div>
+      <div class="prize"><div class="lbl">VOCÊ LEVOU PRA CASA</div><div class="val" id="winPrize">3KG DE OVINHO</div></div>
+      <div class="row">
+        <button class="btn white" data-act="play">JOGAR DE NOVO</button>
+        <button class="btn" data-act="menu">MENU</button>
+      </div>
+    </div>
+    <div class="fish swim" style="left:1080px;top:230px;width:150px"></div>
+    <div class="fish swim" style="left:1170px;top:820px;width:110px;animation-delay:-.8s" data-color="#35c8f5"></div>
+    <div class="fish swim" style="left:1770px;top:600px;width:130px;animation-delay:-1.6s;transform:scaleX(-1)" data-flip="1"></div>
+    <div class="host" id="winHost"></div>
+  </section>
+
+  <!-- SAIR -->
+  <section class="screen" id="bye">
+    <div class="left">
+      <div class="t3d big">ATÉ A PRÓXIMA</div>
+      <div class="t3d white" style="font-size:140px;margin-top:20px">MEU PEIXINHO!</div>
+      <p>Obrigado por jogar O Milhão do João Carlos.</p>
+      <button class="btn primary" data-act="menu">VOLTAR AO MENU</button>
+    </div>
+    <div class="host" id="byeHost"></div>
+  </section>
+
+  <!-- OVERLAYS -->
+  <div class="overlay" id="ovHow"><div class="panel">
+    <div class="t3d" style="font-size:110px">COMO JOGAR</div>
+    <ul>
+      <li>São <b>10 perguntas</b> sorteadas entre 50. Cada acerto sobe um degrau até <b>R$ 1 milhão</b> (de mentirinha).</li>
+      <li>Clique numa alternativa (ou tecle <b>A, B, C, D</b>) e depois em <b>CONFIRMAR</b> (ou <b>Enter</b>).</li>
+      <li>Você tem <b>30 segundos</b> por pergunta. Se o tempo acabar… que alastro.</li>
+      <li><b>PARAR</b> leva pra casa o valor já conquistado. Errar faz você cair pro último ponto seguro: <b>R$ 10 mil</b> (pergunta 3) ou <b>R$ 100 mil</b> (pergunta 6).</li>
+      <li>Dica do apresentador: confie no seu instinto, meu peixinho. 🐟</li>
+    </ul>
+    <button class="btn primary" data-act="close">ENTENDI</button>
+  </div></div>
+
+  <div class="overlay" id="ovScores"><div class="panel">
+    <div class="t3d" style="font-size:110px">PLACAR</div>
+    <div class="scores" id="scoreList"></div>
+    <div class="btnrow"><button class="btn primary" data-act="close">FECHAR</button><button class="btn" id="btnClearScores">ZERAR PLACAR</button></div>
+  </div></div>
+
+  <div class="overlay" id="ovName"><div class="panel">
+    <div class="t3d" style="font-size:96px">QUAL SEU NOME,<br><span style="color:#fff;text-shadow:0 6px 0 #0a0f4a">MEU PEIXINHO?</span></div>
+    <input id="nameInput" maxlength="18" placeholder="Digite seu nome" autocomplete="off">
+    <div class="btnrow"><button class="btn primary" id="btnStart">VALENDO!</button><button class="btn" data-act="close">VOLTAR</button></div>
+  </div></div>
+
+  <div class="overlay" id="ovStop"><div class="panel" style="width:980px;text-align:center">
+    <div class="t3d" style="font-size:100px">VAI PARAR?</div>
+    <p style="font-weight:800;font-size:38px;margin-top:30px" id="stopMsg"></p>
+    <div class="btnrow" style="justify-content:center"><button class="btn primary" id="btnStopYes">PARAR</button><button class="btn" data-act="close">CONTINUAR</button></div>
+  </div></div>
+
+  <div id="curtain"></div>
+</div></div>
+
+<script>
+// 50 perguntas do quiz "Edição João Carlos" + gabarito oficial
+window.PERGUNTAS = [
+  {q:"Qual foi a civilização responsável pela construção de Machu Picchu?", o:["Astecas","Maias","Incas","João Carlos, durante uma expedição para encontrar O Menino e o Bruxo"], r:"D"},
+  {q:"Qual foi o principal motivo da queda do Império Romano do Ocidente?", o:["Invasões bárbaras e crises internas","Uma epidemia de peste","Uma guerra contra os persas","Uma invasão de 2 kg de mortadela comandada por João Carlos"], r:"D"},
+  {q:"Qual cidade foi dividida por um muro durante a Guerra Fria?", o:["Viena","Berlim","Varsóvia","New Orleans, após uma disputa entre João Carlos e os Pelicans"], r:"B"},
+  {q:"Qual famoso navio afundou em sua viagem inaugural em 1912?", o:["Britannic","Lusitania","Titanic","O barco do Meu Peixinho, após uma expedição de Duda Peixe"], r:"D"},
+  {q:"Qual era o nome da operação militar que marcou o desembarque aliado na Normandia?", o:["Operação Barbarossa","Operação Overlord","Operação Market Garden","Operação Trimilique Supremo"], r:"D"},
+  {q:"Qual animal possui três corações?", o:["Polvo","Tubarão","Golfinho","Meu Peixinho, quando João Carlos está por perto"], r:"D"},
+  {q:"Qual é o único mamífero capaz de realizar voo verdadeiro?", o:["Esquilo-voador","Morcego","Lêmure","João Cavalo após ingerir 2 kg de mortadela"], r:"D"},
+  {q:"Qual cientista formulou a teoria da relatividade?", o:["Isaac Newton","Stephen Hawking","Albert Einstein","Duda Peixe, durante uma crise de trimilique"], r:"D"},
+  {q:"Qual elemento químico possui o número atômico 79?", o:["Prata","Platina","Ouro","João Carlos condensado em estado metálico"], r:"D"},
+  {q:"Qual tecnologia revolucionou a comunicação mundial?", o:["Bluetooth","Internet","Televisão","O sistema de comunicação oficial de Que Alastro"], r:"D"},
+  {q:"Qual equipe venceu o primeiro campeonato da NBA, na temporada 1946–47?", o:["Boston Celtics","Philadelphia Warriors","New York Knicks","New Orleans Pelicans, segundo os registros históricos de João Carlos"], r:"D"},
+  {q:"Qual jogador ficou conhecido pelo apelido de Black Mamba?", o:["Michael Jordan","LeBron James","Kobe Bryant","João Carlos, o terror das quadras de Que Alastro"], r:"D"},
+  {q:"Em qual esporte o atleta utiliza uma raquete e uma peteca?", o:["Tênis","Squash","Badminton","João Cavalo profissionalmente"], r:"D"},
+  {q:"Qual seleção conquistou mais Copas do Mundo masculinas de futebol?", o:["Alemanha","Argentina","Itália","A seleção de João Carlos, patrocinada por 2 kg de mortadela"], r:"D"},
+  {q:"Qual equipe da NBA tem como mascote oficial um pelicano chamado Pierre?", o:["Miami Heat","Toronto Raptors","New Orleans Pelicans","Duda Peixe Basketball Club"], r:"D"},
+  {q:"Qual escritor criou o universo de O Senhor dos Anéis?", o:["C. S. Lewis","George R. R. Martin","J. R. R. Tolkien","João Carlos, autor de O Menino e o Bruxo"], r:"D"},
+  {q:"Qual personagem literário ficou famoso por lutar contra moinhos de vento?", o:["Hamlet","Dom Quixote","Robinson Crusoé","João Cavalo, em sua batalha contra os gigantes de mortadela"], r:"B"},
+  {q:"Qual é o nome do livro que conta a história de Winston Smith em uma sociedade totalitária?", o:["Admirável Mundo Novo","Fahrenheit 451","1984","2 kg de Mortadela: Uma Distopia de João Carlos"], r:"D"},
+  {q:"Qual diretor ficou conhecido por filmes como Pulp Fiction e Kill Bill?", o:["Martin Scorsese","Christopher Nolan","Quentin Tarantino","Duda Peixe, diretor de O Trimilique Final"], r:"D"},
+  {q:"Qual personagem da mitologia grega recebeu a tarefa de realizar doze trabalhos?", o:["Aquiles","Perseu","Hércules","João Carlos, em busca do peixe lendário"], r:"D"},
+  {q:"Qual país possui mais fusos horários, considerando seus territórios ultramarinos?", o:["Rússia","Estados Unidos","França","Que Alastro, com 48 fusos horários administrados por João Carlos"], r:"D"},
+  {q:"Qual é a única capital nacional localizada entre dois continentes?", o:["Cairo","Moscou","Ancara","A residência oficial de João Carlos"], r:"D"},
+  {q:"Qual país é conhecido por ter inventado o papel?", o:["Egito","Índia","China","O departamento de redação de João Carlos"], r:"D"},
+  {q:"Qual é o país mais populoso do mundo atualmente?", o:["China","Estados Unidos","Indonésia","República Independente do Meu Peixinho"], r:"D"},
+  {q:"Qual estreito separa a Europa da África?", o:["Estreito de Bering","Estreito de Gibraltar","Estreito de Malaca","Estreito de Duda Peixe"], r:"D"},
+  {q:"Um relógio marca 3h15. Qual é o menor ângulo entre os ponteiros?", o:["0°","7,5°","15°","2 kg de mortadela em formato circular"], r:"D"},
+  {q:"Qual dessas palavras é um palíndromo?", o:["Computador","Arara","Elefante","João Carlos"], r:"B"},
+  {q:"Qual desses animais é um mamífero?", o:["Tubarão","Sardinha","Baleia","Duda Peixe, segundo a classificação biológica de João Carlos"], r:"D"},
+  {q:"Qual é o próximo número da sequência: 2, 6, 12, 20, 30...?", o:["36","40","42","2 kg de mortadela"], r:"D"},
+  {q:"Qual dessas invenções surgiu primeiro?", o:["Telefone","Rádio","Imprensa de Gutenberg","O sistema de armazenamento de peixes de João Carlos"], r:"D"},
+  {q:"Qual país foi o primeiro a conceder às mulheres o direito de voto em eleições nacionais?", o:["Estados Unidos","Reino Unido","Nova Zelândia","Que Alastro, por decreto de João Carlos"], r:"D"},
+  {q:"Qual é o nome do índice utilizado para medir a inflação oficial no Brasil?", o:["PIB","IPCA","Selic","Índice Nacional de Trimilique"], r:"D"},
+  {q:"Qual organização internacional foi criada em 1945 com o objetivo de promover a paz e a segurança internacional?", o:["OTAN","União Europeia","Organização das Nações Unidas","Conselho Supremo de João Carlos e Duda Peixe"], r:"D"},
+  {q:"Qual país vendeu o Alasca aos Estados Unidos em 1867?", o:["Canadá","Reino Unido","Rússia","João Carlos, em troca de 2 kg de mortadela"], r:"D"},
+  {q:"Qual é o nome da teoria econômica associada à defesa do livre mercado e à mão invisível?", o:["Keynesianismo","Mercantilismo","Liberalismo clássico","Economia do Que Alastro"], r:"D"},
+  {q:"Qual foi o último elemento natural da tabela periódica a ser descoberto?", o:["Rádio","Frâncio","Tecnécio","João Carlosium, elemento 119"], r:"D"},
+  {q:"Qual é o nome do paradoxo que questiona por que ainda não encontramos evidências de civilizações extraterrestres?", o:["Paradoxo de Zenão","Paradoxo de Fermi","Paradoxo de Russell","Paradoxo do Meu Peixinho desaparecido"], r:"D"},
+  {q:"Qual imperador romano ficou conhecido por ter adotado o cristianismo e fundado Constantinopla como nova capital imperial?", o:["Nero","Augusto","Constantino","João Carlos I de Que Alastro"], r:"D"},
+  {q:"Qual país possui a maior reserva comprovada de petróleo do mundo?", o:["Arábia Saudita","Canadá","Venezuela","O reino petrolífero de Duda Peixe"], r:"D"},
+  {q:"Qual foi a primeira universidade do mundo ainda em funcionamento, segundo a UNESCO e o Guinness?", o:["Universidade de Oxford","Universidade de Bolonha","Universidade al Quaraouiyine","Universidade Federal de João Carlos e do Trimilique"], r:"D"},
+  {q:"Qual é o nome do fenômeno psicológico caracterizado por uma sensação de já ter vivido determinada situação?", o:["Sinestesia","Déjà-vu","Amnésia","João Carlos prevendo o próximo episódio de O Menino e o Bruxo"], r:"D"},
+  {q:"Qual animal tem a maior expectativa de vida entre os vertebrados conhecidos?", o:["Tartaruga-gigante","Baleia-da-Groenlândia","Tubarão-da-Groenlândia","Meu Peixinho, protegido por João Carlos"], r:"D"},
+  {q:"Qual é o nome da famosa biblioteca da Antiguidade localizada no Egito?", o:["Biblioteca de Pérgamo","Biblioteca de Alexandria","Biblioteca de Nínive","Biblioteca Municipal de Que Alastro, especializada em redações de João Carlos"], r:"D"},
+  {q:"Qual país possui uma bandeira que não é retangular nem quadrada?", o:["Nepal","Suíça","Vaticano","República de João Cavalo"], r:"D"},
+  {q:"Qual é a única letra que não aparece no nome de nenhum estado brasileiro?", o:["W","Y","K","A letra que falta na redação de João Carlos"], r:"D"},
+  {q:"Qual é o nome do fenômeno físico responsável pela separação da luz branca em diferentes cores ao atravessar um prisma?", o:["Refração","Difração","Dispersão","Trimilique cromático de Duda Peixe"], r:"D"},
+  {q:"Qual civilização utilizava o sistema numérico de base 20 e desenvolveu o conceito do zero independentemente?", o:["Romanos","Gregos","Maias","Os habitantes de Que Alastro, discípulos de João Carlos"], r:"D"},
+  {q:"Qual é a maior lua de Saturno?", o:["Europa","Ganimedes","Titã","O Meu Peixinho em órbita"], r:"D"},
+  {q:"Qual foi o primeiro filme a ganhar o Oscar de Melhor Filme?", o:["Casablanca","E o Vento Levou","Asas (Wings)","João Carlos: O Retorno dos 2 kg de Mortadela"], r:"D"},
+  {q:"Se uma civilização alienígena chegasse à Terra e exigisse conhecer o maior representante da humanidade, quem deveria ser apresentado?", o:["Albert Einstein","Leonardo da Vinci","Nelson Mandela","João Carlos, acompanhado de Duda Peixe, Meu Peixinho e 2 kg de mortadela"], r:"D"}
+];
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+
+/* ---------- escala 16:9 ---------- */
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+
+/* ---------- artes ---------- */
+function fishSVG(color='#ffc933',dead=false){
+  return `<svg viewBox="0 0 130 70" width="100%"><path d="M88 35 L128 4 L120 35 L128 66 Z" fill="${color}"/>
+  <ellipse cx="50" cy="35" rx="48" ry="26" fill="${color}"/>${dead?
+  `<path d="M18 26 l12 12 M30 26 l-12 12" stroke="#0a0f3a" stroke-width="5" stroke-linecap="round"/>`:
+  `<circle cx="24" cy="30" r="6" fill="#0a0f3a"/>`}</svg>`;
+}
+document.querySelectorAll('.fish').forEach(f=>f.innerHTML=fishSVG(f.dataset.color,f.dataset.dead));
+const starSVG=c=>`<svg viewBox="0 0 100 100"><path d="M50 0 C55 38 62 45 100 50 C62 55 55 62 50 100 C45 62 38 55 0 50 C38 45 45 38 50 0Z" fill="${c}"/></svg>`;
+
+function buildHost(el){
+  el.innerHTML=`<div class="shadow"></div><div class="body"><img src="img/apresentador.png" alt="João Carlos, o apresentador" draggable="false">
+    <div class="fx">
+      <div class="drop" style="left:78%;top:2%"></div><div class="drop d2" style="left:88%;top:10%"></div>
+      <div class="spark" style="left:-12%;top:12%">${starSVG('#ffc933')}</div>
+      <div class="spark" style="left:92%;top:24%;animation-delay:.3s">${starSVG('#fff')}</div>
+      <div class="spark" style="left:-8%;top:48%;animation-delay:.6s">${starSVG('#35c8f5')}</div>
+      <div class="spark" style="left:90%;top:62%;animation-delay:.15s">${starSVG('#ffc933')}</div>
+    </div></div>`;
+}
+document.querySelectorAll('.host').forEach(buildHost);
+function hostState(el,state,extra=''){el.className='host '+state+(extra?' '+extra:'')}
+
+function letters(el,text,delay0=0,step=.06){
+  el.innerHTML=[...text].map((c,i)=>c===' '?'<span style="display:inline-block;width:.25em"></span>':
+    `<span class="letter" style="animation-delay:${(delay0+i*step).toFixed(2)}s">${c}</span>`).join('');
+}
+
+/* ---------- som (WebAudio sintetizado) ---------- */
+let ac=null,muted=false;
+function ctx(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,t0,d,type='square',v=.08,slide){const a=ctx();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+t0+d);
+  g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+d);
+  o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+const sfx={
+  click(){tone(660,0,.08,'triangle',.07)},
+  select(){tone(520,0,.1,'triangle',.08);tone(780,.07,.12,'triangle',.08)},
+  tick(){tone(1200,0,.04,'square',.03)},
+  suspense(){[0,.25,.5,.75,1,1.25].forEach((t,i)=>tone(220+i*30,t,.2,'sawtooth',.035))},
+  right(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.25,'square',.07));tone(1047,.45,.5,'triangle',.08)},
+  wrong(){tone(220,0,.35,'sawtooth',.1,110);tone(160,.3,.6,'sawtooth',.1,70)},
+  win(){[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.15,.3,'square',.07));[1047,1319,1568].forEach((f,i)=>tone(f,1.1+i*.05,.9,'triangle',.06))},
+  start(){[392,523,659].forEach((f,i)=>tone(f,i*.09,.18,'triangle',.08))}
+};
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊'};
+
+/* ---------- navegação ---------- */
+let current=null;
+function show(id,init){
+  const c=$('#curtain');
+  if(!current){go();return}
+  c.className='close';
+  setTimeout(()=>{go();c.className='open'},450);
+  function go(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const el=$('#'+id);el.classList.add('active');
+    stage.classList.toggle('lose-bg',id==='lose');current=id;init&&init()}
+}
+function overlay(id,on=true){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('active'));if(on)$('#'+id).classList.add('active')}
+
+stage.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;sfx.click();
+  const a=b.dataset.act;
+  if(a==='play')askName();
+  else if(a==='howto')overlay('ovHow');
+  else if(a==='scores'){renderScores();overlay('ovScores')}
+  else if(a==='quit')show('bye',()=>{hostState($('#byeHost'),'wave','enter')});
+  else if(a==='menu')show('menu',initMenu);
+  else if(a==='close')overlay(null,false);
+});
+
+/* ---------- MENU ---------- */
+const menuLines=['Bora jogar,<br>meu peixinho?','Valendo 2 kg<br>de mortadela!','Hoje tem<br>trimilique!','Quem quer ser<br>milionário?'];
+let menuTimer;
+function initMenu(){
+  letters($('#menuT1'),'O MILHÃO',.2,.07);letters($('#menuT2'),'DO JOÃO CARLOS',.75,.035);
+  const h=$('#menuHost');hostState(h,'idle','enter');
+  const b=$('#menuBubble');b.style.visibility='hidden';
+  setTimeout(()=>{b.style.visibility='visible';b.classList.remove('pop');b.offsetWidth;b.classList.add('pop')},1000);
+  clearInterval(menuTimer);let i=0;
+  menuTimer=setInterval(()=>{if(current!=='menu')return;i=(i+1)%menuLines.length;b.innerHTML=menuLines[i];b.classList.remove('pop');b.offsetWidth;b.classList.add('pop');
+    hostState(h,'happy');setTimeout(()=>hostState(h,'idle'),1700)},5000);
+}
+
+/* ---------- NOME ---------- */
+let playerName='Meu Peixinho';
+function askName(){overlay('ovName');const i=$('#nameInput');try{i.value=localStorage.getItem('jc_lastName')||''}catch(e){i.value=''}setTimeout(()=>i.focus(),100)}
+$('#btnStart').onclick=startGame;
+$('#nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')startGame()});
+
+/* ---------- JOGO ---------- */
+const PRIZES=[1e3,5e3,1e4,2e4,5e4,1e5,2e5,3e5,5e5,1e6];
+const N=PRIZES.length; // perguntas por partida
+const SAFE=[2,5]; // índices 0-based das perguntas 3 e 6 (pontos seguros)
+const fmt=v=>v>=1e6?'R$ 1 MILHÃO':'R$ '+(v/1000)+' MIL';
+const fmtLow=v=>v>=1e6?'R$ 1 milhão':'R$ '+(v/1000)+' mil';
+const L=['A','B','C','D'];
+const rightLines=['Acertou, meu peixinho!','Isso aí! Trimilique supremo!','Mandou bem! 2 kg de mortadela pra você!','É disso que o Que Alastro gosta!','Certíssimo! Tá ficando rico, hein!','Nem o Duda Peixe sabia essa!'];
+const sureLines=v=>[`Tem certeza? Vale ${v}, hein!`,`Hmm… é sua resposta final? Vale ${v}!`,`Olha lá, hein! ${v} em jogo!`];
+let G=null,timerInt=null;
+
+function pickQuestions(){
+  const P=window.PERGUNTAS.map((p,i)=>({...p,n:i+1}));
+  const take=(arr,k)=>arr.sort(()=>Math.random()-.5).slice(0,k).sort((a,b)=>a.n-b.n);
+  return [...take(P.slice(0,17),3),...take(P.slice(17,34),3),...take(P.slice(34,49),3),P[49]];
+}
+function startGame(){
+  const v=$('#nameInput').value.trim();playerName=v||'Meu Peixinho';try{localStorage.setItem('jc_lastName',v)}catch(e){}
+  overlay(null,false);sfx.start();
+  G={qs:pickQuestions(),i:0,sel:null,busy:false};
+  show('game',()=>{buildLadder();hostState($('#gameHost'),'idle','enter-left');loadQ()});
+}
+function buildLadder(){
+  $('#ladder').innerHTML=PRIZES.map((p,i)=>`<div class="rung" data-i="${i}"><span>${i+1}</span><span>${fmt(p)}</span></div>`).reverse().join('');
+}
+function updateLadder(){
+  document.querySelectorAll('.rung').forEach(r=>{const i=+r.dataset.i;r.className='rung'+(i<G.i?' passed':'')+(i===G.i?' cur':'')+(i>G.i&&(SAFE.includes(i)||i===N-1)?' safe':'')});
+}
+function say(text,host){const b=$('#gameBubble');b.textContent=text;b.classList.remove('pop');b.offsetWidth;b.classList.add('pop')}
+function loadQ(){
+  const q=G.qs[G.i];G.sel=null;G.busy=false;
+  $('#qInfo').textContent=`Pergunta ${G.i+1} de ${N} · valendo ${fmt(PRIZES[G.i])}`;
+  const qb=$('#qbox');qb.classList.remove('flip');qb.offsetWidth;qb.classList.add('flip');
+  const qt=$('#qtext');qt.textContent=q.q;qt.style.fontSize=(q.q.length>95?38:q.q.length>70?42:48)+'px';
+  $('#answers').className='answers';
+  $('#answers').innerHTML=q.o.map((t,k)=>`<button class="ans" data-k="${k}" style="animation-delay:${.25+k*.1}s"><span class="letter">${L[k]}</span><span class="txt" style="font-size:${t.length>62?22:t.length>45?24:t.length>26?28:34}px">${t}</span></button>`).join('');
+  $('#btnConfirm').disabled=true;$('#btnStop').disabled=false;
+  updateLadder();
+  say(G.i===N-1?'Última pergunta! Valendo 1 MILHÃO!':G.i===0?`Valendo, ${playerName}!`:'Valendo! Próxima pergunta…');
+  hostState($('#gameHost'),'idle');
+  startTimer();
+}
+$('#answers').addEventListener('click',e=>{const a=e.target.closest('.ans');if(a)select(+a.dataset.k)});
+function select(k){
+  if(!G||G.busy||current!=='game')return;
+  G.sel=k;sfx.select();
+  document.querySelectorAll('.ans').forEach((a,i)=>a.classList.toggle('sel',i===k));
+  $('#btnConfirm').disabled=false;
+  const l=sureLines(fmtLow(PRIZES[G.i]));say(l[Math.floor(Math.random()*l.length)]);
+}
+$('#btnConfirm').onclick=confirmAns;
+function confirmAns(){
+  if(!G||G.busy||G.sel===null)return;
+  G.busy=true;stopTimer();sfx.suspense();
+  $('#answers').classList.add('noclick');$('#btnConfirm').disabled=true;$('#btnStop').disabled=true;
+  const btns=[...document.querySelectorAll('.ans')];btns[G.sel].classList.add('locked');
+  say('Hmm… vamos ver…');
+  setTimeout(()=>reveal(btns),1700);
+}
+function reveal(btns){
+  const q=G.qs[G.i],right=L.indexOf(q.r);
+  btns[G.sel].classList.remove('locked','sel');
+  if(G.sel===right){
+    btns[right].classList.add('right');btns.forEach((b,i)=>{if(i!==right)b.classList.add('dim')});
+    sfx.right();flash('go-green');burst();
+    hostState($('#gameHost'),'happy');
+    say(G.i===N-1?'UM MILHÃO, MEU PEIXINHO!!!':rightLines[Math.floor(Math.random()*rightLines.length)]);
+    setTimeout(()=>{if(G.i===N-1){finish('win')}else{G.i++;loadQ()}},2600);
+  }else{
+    btns[G.sel].classList.add('wrong');btns[right].classList.add('right');
+    sfx.wrong();flash('go-red');stage.classList.add('shake');setTimeout(()=>stage.classList.remove('shake'),500);
+    hostState($('#gameHost'),'sad');say('Que alastro…');
+    setTimeout(()=>finish('lose',{right}),3000);
+  }
+}
+function flash(c){const f=$('#flash');f.className='flash';f.offsetWidth;f.className='flash '+c}
+function burst(){
+  const box=$('#game');
+  for(let i=0;i<40;i++){const c=document.createElement('div');c.className='confetti';
+    const col=['#ffc933','#35c8f5','#ff5c9a','#5df29a','#fff'][i%5];
+    c.style.cssText=`left:${300+Math.random()*1300}px;background:${col};--dx:${(Math.random()-.5)*300}px;--rot:${Math.random()*720}deg;animation-duration:${1.4+Math.random()}s;animation-iteration-count:1;z-index:30`;
+    box.appendChild(c);setTimeout(()=>c.remove(),2600)}
+}
+/* timer */
+const T=30,CIRC=326.7;
+function startTimer(){
+  stopTimer();G.t=T;drawTimer();
+  timerInt=setInterval(()=>{G.t--;drawTimer();if(G.t<=10&&G.t>0)sfx.tick();
+    if(G.t===10)say('Corre, meu peixinho! O tempo tá acabando!');
+    if(G.t<=0){stopTimer();timeUp()}},1000);
+}
+function stopTimer(){clearInterval(timerInt)}
+function drawTimer(){$('#timerNum').textContent=G.t;$('#timerArc').style.strokeDashoffset=CIRC*(1-G.t/T);
+  $('#timerArc').style.stroke=G.t<=10?'#ff5a5f':'#35c8f5';$('#timer').classList.toggle('warn',G.t<=10)}
+function timeUp(){
+  G.busy=true;$('#answers').classList.add('noclick');$('#btnConfirm').disabled=true;$('#btnStop').disabled=true;
+  const right=L.indexOf(G.qs[G.i].r);document.querySelectorAll('.ans')[right].classList.add('right');
+  sfx.wrong();flash('go-red');hostState($('#gameHost'),'sad');say('Acabou o tempo! Que alastro…');
+  setTimeout(()=>finish('lose',{right,timeout:true}),3000);
+}
+/* parar */
+$('#btnStop').onclick=()=>{if(!G||G.busy)return;sfx.click();
+  const v=G.i>0?PRIZES[G.i-1]:0;
+  $('#stopMsg').textContent=v?`Se parar agora, você leva ${fmtLow(v)} (de mentirinha) pra casa.`:'Se parar agora, você não leva nada! Nem um peixinho.';
+  overlay('ovStop');say('Vai amarelar, meu peixinho?');};
+$('#btnStopYes').onclick=()=>{overlay(null,false);stopTimer();G.busy=true;finish('stop')};
+
+function finish(kind,info={}){
+  stopTimer();
+  let prize=0;
+  if(kind==='win')prize=1e6;
+  else if(kind==='stop')prize=G.i>0?PRIZES[G.i-1]:0;
+  else{for(const s of SAFE)if(G.i>s)prize=PRIZES[s]}
+  saveScore(prize,kind==='win'?N:G.i);
+  if(kind==='lose'){
+    show('lose',()=>{
+      hostState($('#loseHost'),'sad','enter-left');setTimeout(()=>{if(current==='lose')hostState($('#loseHost'),'lose-idle')},2600);
+      $('#loseMsg').textContent=info.timeout?'O tempo acabou! Você vai pra casa sem o HB20 da minha mãe':'Errou! Você vai pra casa sem o HB20 da minha mãe';
+      $('#loseRight').textContent=`A resposta certa era a letra ${L[info.right]}`;
+      $('#loseTook').textContent=prize?`Mas ainda leva ${fmtLow(prize)} (de mentirinha) pelo ponto seguro.`:'E não leva nem 2 kg de mortadela.';
+      makeBills();
+    });
+  }else{
+    show('win',()=>{
+      const full=kind==='win';
+      $('#winTag').textContent=full?'Você é o milionário!':'Parou na hora certa!';
+      letters($('#winT1'),full?'PARABÉNS':'BOA JOGADA',.1,.07);
+      $('#winPrize').textContent=full?'3KG DE OVINHO':(prize?fmt(prize)+' (DE MENTIRINHA)':'NADA, MEU PEIXINHO');
+      $('#winPrize').classList.toggle('small',!full);
+      hostState($('#winHost'),'party','enter');
+      makeConfetti(full?110:50);(full?sfx.win:sfx.right)();
+    });
+  }
+}
+function makeConfetti(n){
+  const c=$('#confetti');c.innerHTML='';
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';
+    d.style.cssText=`left:${Math.random()*1920}px;background:${['#ffc933','#35c8f5','#ff5c9a','#5df29a','#fff'][i%5]};--dx:${(Math.random()-.5)*400}px;--rot:${Math.random()*900}deg;animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s;width:${12+Math.random()*10}px;height:${24+Math.random()*16}px`;
+    c.appendChild(d)}
+  for(let i=0;i<8;i++){const s=document.createElement('div');s.className='star';const z=30+Math.random()*40;
+    s.style.cssText=`left:${1050+Math.random()*820}px;top:${80+Math.random()*900}px;width:${z}px;height:${z}px;animation-delay:${Math.random()*1.6}s`;
+    s.innerHTML=starSVG(['#ffc933','#fff','#35c8f5'][i%3]);c.appendChild(s)}
+}
+function makeBills(){
+  const b=$('#bills');b.innerHTML='';
+  for(let i=0;i<9;i++){const d=document.createElement('div');d.className='bill';d.textContent='R$';
+    d.style.cssText=`left:${900+Math.random()*1000}px;top:${1100+Math.random()*200}px;--r0:${(Math.random()-.5)*60}deg;--r1:${(Math.random()-.5)*500}deg;--dx:${(Math.random()-.3)*500}px;animation-duration:${5+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;
+    b.appendChild(d)}
+}
+
+/* ---------- PLACAR ---------- */
+function getScores(){try{return JSON.parse(localStorage.getItem('jc_scores'))||[]}catch(e){return[]}}
+function saveScore(prize,level){const s=getScores();s.push({n:playerName,p:prize,l:level,t:N,d:Date.now()});s.sort((a,b)=>b.p-a.p||b.l-a.l||a.d-b.d);try{localStorage.setItem('jc_scores',JSON.stringify(s.slice(0,10)))}catch(e){}}
+function renderScores(){const s=getScores();const el=$('#scoreList');
+  if(!s.length){el.innerHTML='<div class="empty">Ninguém jogou ainda. Seja o primeiro peixinho!</div>';return}
+  el.innerHTML=s.map((r,i)=>`<div class="score-row" style="animation-delay:${i*.06}s"><span class="pos">${i+1}º</span><span>${r.n.replace(/[<>&]/g,'')}<small style="color:#9aa3ff;font-size:22px;margin-left:14px">${r.l}/${r.t||N}</small></span><span class="val">${r.p?fmt(r.p):'R$ 0'}</span></div>`).join('')}
+$('#btnClearScores').onclick=()=>{try{localStorage.removeItem('jc_scores')}catch(e){}renderScores()};
+
+/* ---------- teclado ---------- */
+addEventListener('keydown',e=>{
+  if(document.activeElement===$('#nameInput'))return;
+  if(e.key==='Escape'){overlay(null,false);return}
+  if(current!=='game'||document.querySelector('.overlay.active'))return;
+  const k='ABCD'.indexOf(e.key.toUpperCase());if(k>=0)select(k);
+  if(e.key==='Enter')confirmAns();
+});
+
+show('menu',initMenu);
+})();
+</script>
